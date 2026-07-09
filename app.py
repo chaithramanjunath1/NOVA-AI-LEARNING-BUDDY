@@ -2,8 +2,16 @@ import streamlit as st
 import google.generativeai as genai
 import os
 
-# 1. Force set the exact environment variable the SDK wants
-os.environ["GOOGLE_API_KEY"] = "AQ.Ab8RN6Lkn1-WVBhQfQFcdd5KtKATKzTXjEqA6vNu0WnUjKBEWQ"
+# Securely fetch the API key from Streamlit's environment secrets
+if "GOOGLE_API_KEY" in st.secrets:
+    os.environ["GOOGLE_API_KEY"] = st.secrets["GOOGLE_API_KEY"]
+elif "GEMINI_API_KEY" in st.secrets:
+    os.environ["GOOGLE_API_KEY"] = st.secrets["GEMINI_API_KEY"]
+
+if not os.environ.get("GOOGLE_API_KEY"):
+    st.error("API Key missing! Please add GOOGLE_API_KEY to your Streamlit Advanced Settings.")
+    st.stop()
+
 genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
 
 # Initialize the core model configured to always know it is NOVA
